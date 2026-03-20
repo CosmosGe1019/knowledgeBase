@@ -1,0 +1,865 @@
+definitions:
+  model.SearchRequest:
+    properties:
+      keywords:
+        description: 搜索关键词，必填
+        type: string
+      page:
+        description: 页码，最小值为 1
+        minimum: 1
+        type: integer
+      pageSize:
+        description: 每页数量，范围 1 到 100
+        maximum: 100
+        minimum: 1
+        type: integer
+      searchTypes:
+        description: 搜索类型
+        type: string
+      sortBy:
+        description: 排序字段
+        type: string
+      sortOrder:
+        description: 排序顺序，如 "asc" 或 "desc"
+        type: string
+    required:
+    - keywords
+    type: object
+  request.AISettingCreateRequest:
+    properties:
+      desc:
+        maxLength: 200
+        minLength: 1
+        type: string
+      name:
+        maxLength: 20
+        minLength: 1
+        type: string
+      personality:
+        maxLength: 200
+        minLength: 1
+        type: string
+    required:
+    - desc
+    - name
+    - personality
+    type: object
+  request.AISettingUpdateRequest:
+    properties:
+      desc:
+        maxLength: 200
+        minLength: 1
+        type: string
+      id:
+        minimum: 1
+        type: integer
+      name:
+        maxLength: 20
+        minLength: 1
+        type: string
+      personality:
+        maxLength: 200
+        minLength: 1
+        type: string
+    required:
+    - desc
+    - id
+    - name
+    - personality
+    type: object
+  request.ChangePasswordRequest:
+    properties:
+      new_password:
+        minLength: 6
+        type: string
+      old_password:
+        type: string
+    required:
+    - new_password
+    - old_password
+    type: object
+  request.CreateNamespaceRequest:
+    properties:
+      description:
+        description: 命名空间描述，可选
+        type: string
+      name:
+        description: 命名空间名称，必填
+        type: string
+    required:
+    - name
+    type: object
+  request.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      remember:
+        type: boolean
+    required:
+    - email
+    - password
+    type: object
+  request.RegisterRequest:
+    properties:
+      code:
+        type: string
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        minLength: 6
+        type: string
+    required:
+    - code
+    - email
+    - name
+    - password
+    type: object
+  request.UpdateNamespaceRequest:
+    properties:
+      description:
+        description: 命名空间描述，可选
+        type: string
+      uuid:
+        description: 命名空间 UUID，必填
+        type: string
+    required:
+    - uuid
+    type: object
+info:
+  contact: {}
+paths:
+  /api/ai-settings/add:
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的 AI 设定
+      parameters:
+      - description: AI 设定信息
+        in: body
+        name: setting
+        required: true
+        schema:
+          $ref: '#/definitions/request.AISettingCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 创建 AI 设定
+      tags:
+      - AI 设定
+  /api/ai-settings/delete/{uuid}:
+    delete:
+      consumes:
+      - application/json
+      description: 根据 ID 删除 AI 设定
+      parameters:
+      - description: AI 设定 uuid
+        in: path
+        name: uuid
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 删除 AI 设定
+      tags:
+      - AI 设定
+  /api/ai-settings/list:
+    get:
+      consumes:
+      - application/json
+      description: 获取所有 AI 设定列表
+      parameters:
+      - in: query
+        minimum: 1
+        name: page
+        required: true
+        type: integer
+      - in: query
+        maximum: 20
+        minimum: 1
+        name: pageSize
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 获取所有 AI 设定
+      tags:
+      - AI 设定
+  /api/ai-settings/update:
+    put:
+      consumes:
+      - application/json
+      description: 根据 ID 更新 AI 设定
+      parameters:
+      - description: AI 设定信息
+        in: body
+        name: setting
+        required: true
+        schema:
+          $ref: '#/definitions/request.AISettingUpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 更新 AI 设定
+      tags:
+      - AI 设定
+  /api/ai-settings/view/{uuid}:
+    get:
+      consumes:
+      - application/json
+      description: 根据 ID 查看 AI 设定
+      parameters:
+      - description: AI 设定 uuid
+        in: path
+        name: uuid
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 查看 AI 设定
+      tags:
+      - AI 设定
+  /api/auth/change-password:
+    put:
+      consumes:
+      - application/json
+      description: 用户修改自己的密码
+      parameters:
+      - description: 修改密码信息
+        in: body
+        name: change_password
+        required: true
+        schema:
+          $ref: '#/definitions/request.ChangePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"message": "string"} 密码修改成功'
+          schema:
+            type: object
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "401":
+          description: 原密码错误
+          schema:
+            type: string
+        "500":
+          description: 修改密码失败
+          schema:
+            type: string
+      summary: 修改密码
+      tags:
+      - 用户认证
+  /api/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: 用户通过邮箱和密码进行登录，会自动登出其他设备
+      parameters:
+      - description: 登录信息
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/request.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"token": "string", "user": "object"} 登录成功，返回token和用户信息'
+          schema:
+            type: object
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "401":
+          description: 用户名或密码错误
+          schema:
+            type: string
+        "500":
+          description: 生成token失败
+          schema:
+            type: string
+      summary: 用户登录
+      tags:
+      - 用户认证
+  /api/auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: 清除用户的token cookie，完成登出
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"message": "string"} 登出成功'
+          schema:
+            type: object
+      summary: 用户登出
+      tags:
+      - 用户认证
+  /api/auth/profile:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前登录用户的信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 用户信息对象
+          schema:
+            type: object
+        "400":
+          description: 无效的用户UUID
+          schema:
+            type: string
+        "404":
+          description: 用户不存在
+          schema:
+            type: string
+      summary: 获取用户信息
+      tags:
+      - 用户认证
+  /api/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: 用户通过提供姓名、邮箱和密码进行注册
+      parameters:
+      - description: 注册信息
+        in: body
+        name: register
+        required: true
+        schema:
+          $ref: '#/definitions/request.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"message": "string", "user": "object"} 注册成功，返回用户信息'
+          schema:
+            type: object
+        "400":
+          description: 参数错误或邮箱已被注册
+          schema:
+            type: string
+        "500":
+          description: 创建用户失败
+          schema:
+            type: string
+      summary: 用户注册
+      tags:
+      - 用户认证
+  /api/auth/send/{email}:
+    get:
+      consumes:
+      - application/json
+      description: 发送注册验证码到邮箱
+      parameters:
+      - description: 邮箱地址
+        in: path
+        name: email
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 发送验证码失败
+          schema:
+            type: string
+      summary: 发送邮箱验证码
+      tags:
+      - 用户认证
+  /api/auth/verify:
+    get:
+      consumes:
+      - application/json
+      description: 检查当前token是否有效（未过期且为真实token）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"valid": "bool", "msg": "string"} token有效'
+          schema:
+            type: object
+        "401":
+          description: token无效或已过期
+          schema:
+            type: string
+      summary: 验证登录状态
+      tags:
+      - 用户认证
+  /api/conversation/delete/{uuid}:
+    delete:
+      consumes:
+      - application/json
+      description: 根据会话 ID 删除对应的会话
+      parameters:
+      - description: 会话 ID
+        in: path
+        name: uuid
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 删除指定会话
+      tags:
+      - 会话管理
+  /api/conversation/list:
+    get:
+      consumes:
+      - application/json
+      description: 根据会话 ID 列举对应的历史消息列表
+      parameters:
+      - in: query
+        minimum: 1
+        name: page
+        required: true
+        type: integer
+      - in: query
+        maximum: 20
+        minimum: 1
+        name: pageSize
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 列举所有历史会话
+      tags:
+      - 会话管理
+  /api/conversation/messages/{uuid}:
+    get:
+      consumes:
+      - application/json
+      description: 根据会话 ID 获取对应的所有历史消息
+      parameters:
+      - description: 会话 uuid
+        in: path
+        name: uuid
+        required: true
+        type: string
+      - in: query
+        minimum: 1
+        name: page
+        required: true
+        type: integer
+      - in: query
+        maximum: 20
+        minimum: 1
+        name: pageSize
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 获取某个会话下的所有历史消息
+      tags:
+      - 会话管理
+  /api/pinecone/file/delete:
+    delete:
+      consumes:
+      - application/json
+      description: 根据文件 UUID 删除指定文件
+      parameters:
+      - description: 文件 UUID
+        in: query
+        name: file_uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 删除指定文件
+      tags:
+      - Pinecone
+  /api/pinecone/file/list:
+    post:
+      consumes:
+      - application/json
+      description: 获取当前用户在指定命名空间下的所有文件
+      parameters:
+      - in: query
+        minimum: 1
+        name: page
+        required: true
+        type: integer
+      - in: query
+        maximum: 20
+        minimum: 1
+        name: pageSize
+        required: true
+        type: integer
+      - description: 命名空间 UUID
+        in: query
+        name: namespace_uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 分页查询 Pinecone 命名空间下的文件
+      tags:
+      - Pinecone
+  /api/pinecone/file/upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 接收用户上传的文件，保存文件并记录路径，然后触发向量化处理
+      parameters:
+      - description: 需要上传的文件
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: 命名空间 UUID，用于标识向量化的命名空间
+        in: formData
+        name: namespace_uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 文件上传成功，正在向量化...
+          schema:
+            type: string
+        "400":
+          description: 请求参数错误，如未接收到文件、文件大小超过限制、文件类型错误、上传出错等
+          schema:
+            type: string
+        "500":
+          description: 服务器内部错误，如创建用户上传目录失败、创建路径失败等
+          schema:
+            type: string
+      summary: 上传文件并触发向量化处理
+      tags:
+      - Pinecone
+  /api/pinecone/namespace/create:
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的 Pinecone 命名空间
+      parameters:
+      - description: 创建命名空间请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateNamespaceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 创建 Pinecone 命名空间
+      tags:
+      - Pinecone
+  /api/pinecone/namespace/delete/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 根据 ID 删除一个 Pinecone 命名空间
+      parameters:
+      - description: 命名空间 UUID
+        in: path
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 删除 Pinecone 命名空间
+      tags:
+      - Pinecone
+  /api/pinecone/namespace/list:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前用户的所有 Pinecone 命名空间
+      parameters:
+      - in: query
+        minimum: 1
+        name: page
+        required: true
+        type: integer
+      - in: query
+        maximum: 20
+        minimum: 1
+        name: pageSize
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 分页查询 Pinecone 命名空间
+      tags:
+      - Pinecone
+  /api/pinecone/namespace/update:
+    put:
+      consumes:
+      - application/json
+      description: 根据 UUID 更新一个 Pinecone 命名空间
+      parameters:
+      - description: 更新命名空间请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateNamespaceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 更新 Pinecone 命名空间
+      tags:
+      - Pinecone
+  /api/rustpbx/ice-url:
+    get:
+      consumes:
+      - application/json
+      description: 解析配置中的端点信息，生成 ICE 服务器的访问地址
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取 ICE 服务器地址
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 解析 URL 失败
+          schema:
+            type: string
+      summary: 获取 ICE 服务器地址
+      tags:
+      - RustPBX
+  /api/search:
+    post:
+      consumes:
+      - application/json
+      description: 模糊匹配
+      parameters:
+      - description: 页码，默认 1
+        in: body
+        name: searchReq
+        schema:
+          $ref: '#/definitions/model.SearchRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 聚合搜索
+      tags:
+      - 搜索
+  /api/socket.io:
+    get:
+      consumes:
+      - application/json
+      description: 运行 WebSocket 连接
+      parameters:
+      - description: 用户ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: 参数错误
+          schema:
+            type: string
+        "500":
+          description: 内部错误
+          schema:
+            type: string
+      summary: 运行 WebSocket 连接
+      tags:
+      - WebSocket
+  /api/test:
+    get:
+      consumes:
+      - application/json
+      description: 返回一个包含 "Hello World" 消息的 JSON 响应
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 测试 API
+      tags:
+      - 测试
+swagger: "2.0"

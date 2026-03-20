@@ -1,0 +1,32 @@
+# 敏感配置文件（包含密码、密钥等）
+backend/config.toml
+
+# 数据库文件
+backend/db/*.db
+backend/logs/
+
+# 环境变量文件
+.env
+.env.local
+.env.production
+
+# 上传的文件
+backend/static/file/*
+!backend/static/file/.gitkeep
+
+# Node modules
+front/node_modules/
+front/dist/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go
+backend/bin/
+backend/pkg/mod/
